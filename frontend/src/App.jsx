@@ -32,10 +32,10 @@ import MenuIcon from '@mui/icons-material/Menu';
 
 const NAV_ITEMS = [
   { id: 'dashboard', label: 'Dashboard',          Icon: DashboardIcon,    path: '/dashboard', roles: ['admin', 'donor', 'hospital'] },
-  { id: 'donors',    label: 'Donor Finder',        Icon: SearchIcon,       path: '/donors',    roles: ['admin'] },
+  { id: 'donors',    label: 'Donor Finder',        Icon: SearchIcon,       path: '/donors',    roles: ['admin', 'donor', 'hospital'] },
   { id: 'requests',  label: 'Blood Requests',      Icon: LocalHospitalIcon,path: '/requests',  roles: ['admin', 'donor', 'hospital'] },
-  { id: 'inventory', label: 'Blood Inventory',     Icon: InventoryIcon,    path: '/inventory', roles: ['admin'] },
-  { id: 'broadcast', label: 'Emergency Broadcast', Icon: CampaignIcon,     path: '/broadcast', roles: ['admin'] },
+  { id: 'inventory', label: 'Blood Inventory',     Icon: InventoryIcon,    path: '/inventory', roles: ['admin', 'donor', 'hospital'] },
+  { id: 'broadcast', label: 'Emergency Broadcast', Icon: CampaignIcon,     path: '/broadcast', roles: ['admin', 'donor', 'hospital'] },
   { id: 'map',       label: 'Live Map',            Icon: MapIcon,          path: '/map',       roles: ['admin', 'donor', 'hospital'] },
   { id: 'tokens',    label: 'Blood Tokens',        Icon: TokenIcon,        path: '/tokens',    roles: ['admin', 'donor', 'hospital'] },
 ];

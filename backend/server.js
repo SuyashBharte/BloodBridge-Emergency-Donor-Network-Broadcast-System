@@ -94,11 +94,50 @@ const authMiddleware = (req, res, next) => {
   } catch { res.status(401).json({ message: 'Invalid token' }); }
 };
 
-const safeUser = (u) => ({ ...u, password: undefined });
+const safeUser = (u, reqUser) => {
+  const res = { ...u, password: undefined };
+  if (!reqUser || reqUser.role !== 'admin') {
+    if (res.phone && res.phone.length > 4) {
+      res.phone = res.phone.substring(0, 3) + '****' + res.phone.substring(res.phone.length - 4);
+    } else {
+      res.phone = 'Hidden';
+    }
+  }
+  return res;
+};
+
+function getDistance(lat1, lon1, lat2, lon2) {
+  const p = 0.017453292519943295;
+  const c = Math.cos;
+  const a = 0.5 - c((lat2 - lat1) * p)/2 + c(lat1 * p) * c(lat2 * p) * (1 - c((lon2 - lon1) * p))/2;
+  return 12742 * Math.asin(Math.sqrt(a));
+}
+
 
 // ─────────────────────────────────────────
 //  AUTH ROUTES
 // ─────────────────────────────────────────
+let otps = {};
+
+app.post('/api/auth/otp/send', (req, res) => {
+  const { phone } = req.body;
+  const user = users.find(u => u.phone === phone);
+  if (!user) return res.status(404).json({ message: 'Phone number not registered' });
+  const otp = '123456'; // Simulated static OTP
+  otps[phone] = otp;
+  console.log(`[SIMULATING SMS] Sending OTP ${otp} to ${phone}`);
+  res.json({ message: 'OTP sent successfully (Demo OTP: 123456)' });
+});
+
+app.post('/api/auth/otp/verify', (req, res) => {
+  const { phone, otp } = req.body;
+  if (otps[phone] !== otp) return res.status(401).json({ message: 'Invalid OTP' });
+  const user = users.find(u => u.phone === phone);
+  delete otps[phone];
+  const token = jwt.sign({ id: user._id }, JWT_SECRET, { expiresIn: '7d' });
+  res.json({ token, user: safeUser(user, user) });
+});
+
 app.post('/api/auth/register', async (req, res) => {
   try {
     const { name, email, password, role, bloodType, phone, address, lat, lng } = req.body;
@@ -107,7 +146,7 @@ app.post('/api/auth/register', async (req, res) => {
     const user = { _id: newId(), name, email, password: hashed, role: role||'donor', bloodType, phone, address, isAvailable: true, totalDonations:0, tokens:0, location: { coordinates: [lng||0, lat||0] }, createdAt: new Date() };
     users.push(user);
     const token = jwt.sign({ id: user._id }, JWT_SECRET, { expiresIn: '7d' });
-    res.status(201).json({ token, user: safeUser(user) });
+    res.status(201).json({ token, user: safeUser(user, user) });
   } catch (err) { res.status(500).json({ message: err.message }); }
 });
 
@@ -119,17 +158,17 @@ app.post('/api/auth/login', async (req, res) => {
     const match = await bcrypt.compare(password, user.password);
     if (!match) return res.status(401).json({ message: 'Invalid credentials' });
     const token = jwt.sign({ id: user._id }, JWT_SECRET, { expiresIn: '7d' });
-    res.json({ token, user: safeUser(user) });
+    res.json({ token, user: safeUser(user, user) });
   } catch (err) { res.status(500).json({ message: err.message }); }
 });
 
-app.get('/api/auth/me', authMiddleware, (req, res) => res.json(safeUser(req.user)));
+app.get('/api/auth/me', authMiddleware, (req, res) => res.json(safeUser(req.user, req.user)));
 
 // ─────────────────────────────────────────
 //  DONOR ROUTES
 // ─────────────────────────────────────────
-app.get('/api/donors', (req, res) => {
-  res.json(users.filter(u => u.role === 'donor').map(safeUser));
+app.get('/api/donors', authMiddleware, (req, res) => {
+  res.json(users.filter(u => u.role === 'donor').map(u => safeUser(u, req.user)));
 });
 
 app.get('/api/donors/stats', (req, res) => {
@@ -143,18 +182,25 @@ app.get('/api/donors/stats', (req, res) => {
   });
 });
 
-app.get('/api/donors/nearby', (req, res) => {
-  const { bloodType } = req.query;
+app.get('/api/donors/nearby', authMiddleware, (req, res) => {
+  const { bloodType, lat, lng, radius } = req.query;
   let list = users.filter(u => u.role === 'donor' && u.isAvailable);
   if (bloodType && bloodType !== 'All') list = list.filter(d => d.bloodType === bloodType);
-  res.json(list.map(safeUser));
+  if (lat && lng && radius) {
+    list = list.filter(d => {
+      const dLat = d.location?.coordinates[1] || 0;
+      const dLng = d.location?.coordinates[0] || 0;
+      return getDistance(lat, lng, dLat, dLng) <= radius;
+    });
+  }
+  res.json(list.map(u => safeUser(u, req.user)));
 });
 
 app.patch('/api/donors/:id/availability', authMiddleware, (req, res) => {
   const user = users.find(u => u._id === req.params.id);
   if (!user) return res.status(404).json({ message: 'Not found' });
   user.isAvailable = req.body.isAvailable;
-  res.json(safeUser(user));
+  res.json(safeUser(user, req.user));
 });
 
 app.post('/api/donors/:id/donate', authMiddleware, (req, res) => {
@@ -166,7 +212,7 @@ app.post('/api/donors/:id/donate', authMiddleware, (req, res) => {
   user.isAvailable = false;
   const tk = { _id: newId(), tokenId: `BT-${Date.now()}-${Math.random().toString(36).substr(2,5).toUpperCase()}`, donor: { _id:user._id, name:user.name, bloodType:user.bloodType }, hospital: req.body.hospital||'Unknown', bloodType: user.bloodType, units: req.body.units||1, isValid:true, donationDate: new Date(), createdAt: new Date() };
   bloodTokens.push(tk);
-  res.json({ user: safeUser(user), token: tk });
+  res.json({ user: safeUser(user, req.user), token: tk });
 });
 
 // ─────────────────────────────────────────
@@ -238,10 +284,24 @@ app.get('/api/inventory/summary', (req, res) => {
 // ─────────────────────────────────────────
 app.get('/api/broadcast', (req, res) => res.json(broadcasts));
 
-app.post('/api/broadcast/send', (req, res) => {
-  const { bloodType } = req.body;
+app.post('/api/broadcast/send', authMiddleware, (req, res) => {
+  // RBAC: Only admins (or hospitals if permitted)
+  if (req.user.role !== 'admin' && req.user.role !== 'hospital') {
+      return res.status(403).json({ message: 'Unauthorized to send global alerts' });
+  }
+
+  const { bloodType, lat, lng, radius } = req.body;
   let targetDonors = users.filter(u => u.role==='donor' && u.isAvailable);
   if (bloodType && bloodType !== 'All') targetDonors = targetDonors.filter(d => d.bloodType === bloodType);
+  
+  if (lat && lng && radius) {
+    targetDonors = targetDonors.filter(d => {
+      const dLat = d.location?.coordinates[1] || 0;
+      const dLng = d.location?.coordinates[0] || 0;
+      return getDistance(lat, lng, dLat, dLng) <= radius;
+    });
+  }
+
   const b = { _id: newId(), ...req.body, targetDonors: targetDonors.map(d=>d._id), status:'sent', createdAt: new Date() };
   broadcasts.unshift(b);
   io.emit('emergency_broadcast', { broadcast: b, donorCount: targetDonors.length, timestamp: new Date() });
