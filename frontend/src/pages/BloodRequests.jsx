@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import api from '../api/client';
 import toast from 'react-hot-toast';
+import { useAuth } from '../context/AuthContext';
+import { State, City } from 'country-state-city';
 
 // MUI Icons
 import LocalHospitalIcon from '@mui/icons-material/LocalHospital';
@@ -24,16 +26,29 @@ const urgencies = ['low', 'medium', 'high', 'critical'];
 const hospitals = ['City General Hospital', 'Apollo Medical Center', 'Metro Blood Bank', 'Sunrise Hospital', 'National Health Institute'];
 
 export default function BloodRequests() {
+  const { user } = useAuth();
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [filter, setFilter] = useState('all');
   const [form, setForm] = useState({
     patientName: '', hospital: hospitals[0], bloodType: 'O+',
-    units: 1, urgency: 'high', address: '', contactPhone: '', notes: ''
+    units: 1, urgency: 'high', address: '', contactPhone: '', notes: '', lat: 0, lng: 0
   });
   const [submitting, setSubmitting] = useState(false);
   const [matchResult, setMatchResult] = useState(null);
+
+  const [states, setStates] = useState([]);
+  const [cities, setCities] = useState([]);
+  const [selectedState, setSelectedState] = useState('');
+  const [selectedCity, setSelectedCity] = useState('');
+
+  useEffect(() => { setStates(State.getStatesOfCountry('IN')); }, []);
+  useEffect(() => {
+    if (selectedState) setCities(City.getCitiesOfState('IN', selectedState));
+    else setCities([]);
+    setSelectedCity('');
+  }, [selectedState]);
 
   const loadRequests = () => {
     setLoading(true);
@@ -47,7 +62,13 @@ export default function BloodRequests() {
     e.preventDefault();
     setSubmitting(true);
     try {
-      const res = await api.post('/requests', form);
+      const payload = {
+        ...form,
+        lat: form.lat || user?.location?.coordinates?.[1] || 0,
+        lng: form.lng || user?.location?.coordinates?.[0] || 0,
+        radius: 10
+      };
+      const res = await api.post('/requests', payload);
       setMatchResult(res.data);
       toast.success(`Request created! Found ${res.data.matchedDonors?.length || 0} matching donors.`);
       loadRequests();
@@ -215,9 +236,28 @@ export default function BloodRequests() {
                 </div>
                 <div className="grid-2" style={{ gap: 12 }}>
                   <div className="form-group">
-                    <label className="form-label">Location/Address</label>
-                    <input className="form-input" placeholder="City, Area" value={form.address}
-                      onChange={e => setForm({ ...form, address: e.target.value })} />
+                    <label className="form-label">Location (State & City)</label>
+                    <div style={{ display: 'flex', gap: 8 }}>
+                      <select className="form-input" value={selectedState} onChange={e => setSelectedState(e.target.value)} required>
+                        <option value="">State</option>
+                        {states.map(s => <option key={s.isoCode} value={s.isoCode}>{s.name}</option>)}
+                      </select>
+                      <select className="form-input" value={selectedCity} onChange={e => {
+                        setSelectedCity(e.target.value);
+                        const cityObj = cities.find(c => c.name === e.target.value);
+                        if (cityObj) {
+                          setForm({
+                            ...form,
+                            address: `${e.target.value}, ${State.getStateByCodeAndCountry(selectedState, 'IN').name}`,
+                            lat: parseFloat(cityObj.latitude),
+                            lng: parseFloat(cityObj.longitude)
+                          });
+                        }
+                      }} disabled={!selectedState} required>
+                        <option value="">City</option>
+                        {cities.map(c => <option key={c.name} value={c.name}>{c.name}</option>)}
+                      </select>
+                    </div>
                   </div>
                   <div className="form-group">
                     <label className="form-label">Contact Phone</label>

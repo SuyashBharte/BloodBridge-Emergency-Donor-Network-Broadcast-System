@@ -11,6 +11,7 @@ import Inventory from './pages/Inventory';
 import EmergencyBroadcast from './pages/EmergencyBroadcast';
 import DonorMap from './pages/DonorMap';
 import BloodTokens from './pages/BloodTokens';
+import AdminUsers from './pages/AdminUsers';
 
 // MUI Icons
 import DashboardIcon from '@mui/icons-material/Dashboard';
@@ -38,6 +39,7 @@ const NAV_ITEMS = [
   { id: 'broadcast', label: 'Emergency Broadcast', Icon: CampaignIcon,     path: '/broadcast', roles: ['admin', 'donor', 'hospital'] },
   { id: 'map',       label: 'Live Map',            Icon: MapIcon,          path: '/map',       roles: ['admin', 'donor', 'hospital'] },
   { id: 'tokens',    label: 'Blood Tokens',        Icon: TokenIcon,        path: '/tokens',    roles: ['admin', 'donor', 'hospital'] },
+  { id: 'users',     label: 'User Management',     Icon: AdminPanelSettingsIcon, path: '/users', roles: ['admin'] },
 ];
 
 function Sidebar({ currentPath, isOpen, setIsOpen }) {
@@ -131,16 +133,24 @@ function AppLayout({ children }) {
   const [alert, setAlert] = useState(null);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const pageLabel = NAV_ITEMS.find(n => n.path === location.pathname);
+  const { user } = useAuth();
 
   useEffect(() => {
     const socket = io('http://localhost:5000', { transports: ['websocket', 'polling'] });
+    if (user && user._id) {
+       socket.emit('register_user', user._id);
+    }
     socket.on('emergency_broadcast', (data) => {
       setAlert(data.broadcast);
       setTimeout(() => setAlert(null), 8000);
     });
+    socket.on('notification_alert', (data) => {
+      setAlert(data);
+      setTimeout(() => setAlert(null), 8000);
+    });
     socket.on('connect_error', () => {}); // suppress console errors if socket fails
     return () => socket.disconnect();
-  }, []);
+  }, [user]);
 
   return (
     <div className="app-layout">
@@ -247,6 +257,7 @@ export default function App() {
         <Route path="/broadcast" element={<ProtectedRoute><AppLayout><EmergencyBroadcast /></AppLayout></ProtectedRoute>} />
         <Route path="/map"       element={<ProtectedRoute><AppLayout><DonorMap /></AppLayout></ProtectedRoute>} />
         <Route path="/tokens"    element={<ProtectedRoute><AppLayout><BloodTokens /></AppLayout></ProtectedRoute>} />
+        <Route path="/users"     element={<ProtectedRoute><AppLayout><AdminUsers /></AppLayout></ProtectedRoute>} />
         <Route path="*"          element={<Navigate to="/dashboard" replace />} />
       </Routes>
     </>

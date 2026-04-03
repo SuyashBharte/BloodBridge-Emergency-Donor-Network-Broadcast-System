@@ -1,0 +1,754 @@
+{
+  "users": [
+    {
+      "_id": "1",
+      "name": "Admin User",
+      "email": "admin@blooddonor.com",
+      "password": "$2b$10$iu7HyV2ssUktO4k2TYnl7uADzIeA.0UfyZABbaVh.81TwsLPi9sK2",
+      "role": "admin",
+      "bloodType": "O+",
+      "phone": "+919000000000",
+      "address": "Mumbai, Maharashtra",
+      "isAvailable": false,
+      "totalDonations": 0,
+      "tokens": 0,
+      "location": {
+        "coordinates": [
+          72.8777,
+          19.076
+        ]
+      },
+      "createdAt": "2026-04-03T06:58:53.725Z"
+    },
+    {
+      "_id": "2",
+      "name": "Arjun Sharma",
+      "email": "donor1@example.com",
+      "password": "$2b$10$/D0tPoSN1P3nDk5t/YQ4KO4GqjIidiNQs/6Cm9thrZuUK57yC8kaa",
+      "role": "donor",
+      "bloodType": "O+",
+      "phone": "+919811111111",
+      "address": "Mumbai, Maharashtra",
+      "isAvailable": true,
+      "totalDonations": 5,
+      "tokens": 50,
+      "location": {
+        "coordinates": [
+          72.89,
+          19.09
+        ]
+      },
+      "lastDonationDate": null,
+      "createdAt": "2026-04-03T06:58:53.794Z"
+    },
+    {
+      "_id": "3",
+      "name": "Priya Patel",
+      "email": "donor2@example.com",
+      "password": "$2b$10$LLgD/pni6togX7L6jRP2fO.a18b9ScbHPHdbeAQsU0QHR2IuFP0Om",
+      "role": "donor",
+      "bloodType": "A+",
+      "phone": "+919822222222",
+      "address": "Delhi, NCR",
+      "isAvailable": true,
+      "totalDonations": 3,
+      "tokens": 30,
+      "location": {
+        "coordinates": [
+          77.1,
+          28.7
+        ]
+      },
+      "lastDonationDate": null,
+      "createdAt": "2026-04-03T06:58:53.869Z"
+    },
+    {
+      "_id": "4",
+      "name": "Rahul Singh",
+      "email": "donor3@example.com",
+      "password": "$2b$10$08swNXoIrrt25ueoqNpcFO8GCvPCEjIYb7GB.qtC2MZzx22/sgYfu",
+      "role": "donor",
+      "bloodType": "B+",
+      "phone": "+919833333333",
+      "address": "Bangalore, Karnataka",
+      "isAvailable": true,
+      "totalDonations": 8,
+      "tokens": 80,
+      "location": {
+        "coordinates": [
+          77.59,
+          12.97
+        ]
+      },
+      "lastDonationDate": null,
+      "createdAt": "2026-04-03T06:58:53.941Z"
+    },
+    {
+      "_id": "5",
+      "name": "Anjali Mehta",
+      "email": "donor4@example.com",
+      "password": "$2b$10$m2ciVti4j7jY1s0t8m68EOPb/s/bp0YX.77E1b60GLKxHrYxDhrHG",
+      "role": "donor",
+      "bloodType": "AB+",
+      "phone": "+919844444444",
+      "address": "Chennai, Tamil Nadu",
+      "isAvailable": false,
+      "totalDonations": 2,
+      "tokens": 20,
+      "location": {
+        "coordinates": [
+          80.27,
+          13.08
+        ]
+      },
+      "lastDonationDate": "2026-02-17T06:58:54.014Z",
+      "createdAt": "2026-04-03T06:58:54.014Z"
+    },
+    {
+      "_id": "6",
+      "name": "Vikram Rao",
+      "email": "donor5@example.com",
+      "password": "$2b$10$v0J0abnqL8LJrtH8UWgjH.uuv2bh0b46aUnVxkW9.1Vs.uEyHjkJ6",
+      "role": "donor",
+      "bloodType": "O-",
+      "phone": "+919855555555",
+      "address": "Hyderabad, Telangana",
+      "isAvailable": true,
+      "totalDonations": 12,
+      "tokens": 120,
+      "location": {
+        "coordinates": [
+          78.48,
+          17.38
+        ]
+      },
+      "lastDonationDate": null,
+      "createdAt": "2026-04-03T06:58:54.087Z"
+    },
+    {
+      "_id": "7",
+      "name": "Sonia Gupta",
+      "email": "donor6@example.com",
+      "password": "$2b$10$DB3.vYoZ/O6m/H3DHYmC6.vCwrL83KBkcMFJ/vbCXocLAcDsiSiyi",
+      "role": "donor",
+      "bloodType": "A-",
+      "phone": "+919866666666",
+      "address": "Kolkata, West Bengal",
+      "isAvailable": true,
+      "totalDonations": 4,
+      "tokens": 40,
+      "location": {
+        "coordinates": [
+          88.36,
+          22.57
+        ]
+      },
+      "lastDonationDate": null,
+      "createdAt": "2026-04-03T06:58:54.158Z"
+    },
+    {
+      "_id": "8",
+      "name": "Deepak Kumar",
+      "email": "donor7@example.com",
+      "password": "$2b$10$zjzSma16kziiJS9Kl4.PGOtx9NJ.Jb41uUbDOoiRfzA59rnQ9aPua",
+      "role": "donor",
+      "bloodType": "B-",
+      "phone": "+919877777777",
+      "address": "Pune, Maharashtra",
+      "isAvailable": true,
+      "totalDonations": 6,
+      "tokens": 60,
+      "location": {
+        "coordinates": [
+          73.85,
+          18.52
+        ]
+      },
+      "lastDonationDate": null,
+      "createdAt": "2026-04-03T06:58:54.227Z"
+    },
+    {
+      "_id": "9",
+      "name": "Kavita Joshi",
+      "email": "donor8@example.com",
+      "password": "$2b$10$0K67XIsT.vsjXIzX9wtYc.AbWwxGKzqzEomdZopOgdAUjLxsgGKja",
+      "role": "donor",
+      "bloodType": "AB-",
+      "phone": "+919888888888",
+      "address": "Ahmedabad, Gujarat",
+      "isAvailable": true,
+      "totalDonations": 1,
+      "tokens": 10,
+      "location": {
+        "coordinates": [
+          72.57,
+          23.02
+        ]
+      },
+      "lastDonationDate": null,
+      "createdAt": "2026-04-03T06:58:54.299Z"
+    },
+    {
+      "_id": "10",
+      "name": "Meera Pillai",
+      "email": "donor9@example.com",
+      "password": "$2b$10$Z9dVBmnI/5.EUAXwA4rkwurz/8qwffFd5lO.DJKFXN.IPGD7SJR5y",
+      "role": "donor",
+      "bloodType": "O+",
+      "phone": "+919899999999",
+      "address": "Kochi, Kerala",
+      "isAvailable": true,
+      "totalDonations": 9,
+      "tokens": 90,
+      "location": {
+        "coordinates": [
+          76.26,
+          9.93
+        ]
+      },
+      "lastDonationDate": null,
+      "createdAt": "2026-04-03T06:58:54.368Z"
+    },
+    {
+      "_id": "11",
+      "name": "Suresh Verma",
+      "email": "donor10@example.com",
+      "password": "$2b$10$XFbCZ2R.86AGk/ZHNnprWuMC3J2gSp8x/VT.YeamovkLPlz5zGGsW",
+      "role": "donor",
+      "bloodType": "A+",
+      "phone": "+919810101010",
+      "address": "Jaipur, Rajasthan",
+      "isAvailable": true,
+      "totalDonations": 7,
+      "tokens": 70,
+      "location": {
+        "coordinates": [
+          75.78,
+          26.91
+        ]
+      },
+      "lastDonationDate": null,
+      "createdAt": "2026-04-03T06:58:54.440Z"
+    },
+    {
+      "_id": "12",
+      "name": "Lakshmi Iyer",
+      "email": "donor11@example.com",
+      "password": "$2b$10$LpX3ckZ9SRY4NStuun2XvuCJ2WPP7eFuGM5VCxN7bN5Qn4gBfwOEq",
+      "role": "donor",
+      "bloodType": "B+",
+      "phone": "+919811011011",
+      "address": "Coimbatore, TN",
+      "isAvailable": false,
+      "totalDonations": 3,
+      "tokens": 30,
+      "location": {
+        "coordinates": [
+          76.96,
+          11
+        ]
+      },
+      "lastDonationDate": "2026-03-04T06:58:54.519Z",
+      "createdAt": "2026-04-03T06:58:54.519Z"
+    }
+  ],
+  "bloodRequests": [
+    {
+      "_id": "100",
+      "patientName": "Raj Kumar",
+      "hospital": "City General Hospital",
+      "bloodType": "O-",
+      "units": 3,
+      "urgency": "critical",
+      "status": "pending",
+      "address": "Mumbai",
+      "contactPhone": "+919876543210",
+      "notes": "Accident trauma patient",
+      "matchedDonors": [
+        "6"
+      ],
+      "createdAt": "2026-04-03T04:58:54.519Z"
+    },
+    {
+      "_id": "101",
+      "patientName": "Sunita Devi",
+      "hospital": "Apollo Medical Center",
+      "bloodType": "A+",
+      "units": 2,
+      "urgency": "high",
+      "status": "pending",
+      "address": "Delhi",
+      "contactPhone": "+919876543211",
+      "notes": "Surgery scheduled tomorrow",
+      "matchedDonors": [
+        "2",
+        "11"
+      ],
+      "createdAt": "2026-04-03T01:58:54.519Z"
+    },
+    {
+      "_id": "102",
+      "patientName": "Ravi Shah",
+      "hospital": "Metro Blood Bank",
+      "bloodType": "B+",
+      "units": 4,
+      "urgency": "medium",
+      "status": "pending",
+      "address": "Bangalore",
+      "contactPhone": "+919876543212",
+      "notes": "",
+      "matchedDonors": [
+        "4",
+        "12"
+      ],
+      "createdAt": "2026-04-02T22:58:54.519Z"
+    },
+    {
+      "_id": "103",
+      "patientName": "Meena Iyer",
+      "hospital": "Sunrise Hospital",
+      "bloodType": "AB+",
+      "units": 1,
+      "urgency": "low",
+      "status": "fulfilled",
+      "address": "Chennai",
+      "contactPhone": "+919876543213",
+      "notes": "Elective procedure",
+      "matchedDonors": [
+        "5"
+      ],
+      "createdAt": "2026-04-02T06:58:54.519Z"
+    },
+    {
+      "_id": "104",
+      "patientName": "Kareem Ahmed",
+      "hospital": "National Health Inst.",
+      "bloodType": "O+",
+      "units": 5,
+      "urgency": "critical",
+      "status": "pending",
+      "address": "Hyderabad",
+      "contactPhone": "+919876543214",
+      "notes": "Multiple unit transfusion required",
+      "matchedDonors": [
+        "2",
+        "10"
+      ],
+      "createdAt": "2026-04-03T05:58:54.519Z"
+    }
+  ],
+  "inventory": [
+    {
+      "_id": "105",
+      "hospital": "City General Hospital",
+      "bloodType": "A+",
+      "units": 19,
+      "minThreshold": 5,
+      "lastUpdated": "2026-04-03T06:58:54.519Z"
+    },
+    {
+      "_id": "106",
+      "hospital": "City General Hospital",
+      "bloodType": "A-",
+      "units": 7,
+      "minThreshold": 5,
+      "lastUpdated": "2026-04-03T06:58:54.519Z"
+    },
+    {
+      "_id": "107",
+      "hospital": "City General Hospital",
+      "bloodType": "B+",
+      "units": 11,
+      "minThreshold": 5,
+      "lastUpdated": "2026-04-03T06:58:54.519Z"
+    },
+    {
+      "_id": "108",
+      "hospital": "City General Hospital",
+      "bloodType": "B-",
+      "units": 11,
+      "minThreshold": 5,
+      "lastUpdated": "2026-04-03T06:58:54.519Z"
+    },
+    {
+      "_id": "109",
+      "hospital": "City General Hospital",
+      "bloodType": "AB+",
+      "units": 1,
+      "minThreshold": 5,
+      "lastUpdated": "2026-04-03T06:58:54.519Z"
+    },
+    {
+      "_id": "110",
+      "hospital": "City General Hospital",
+      "bloodType": "AB-",
+      "units": 11,
+      "minThreshold": 5,
+      "lastUpdated": "2026-04-03T06:58:54.519Z"
+    },
+    {
+      "_id": "111",
+      "hospital": "City General Hospital",
+      "bloodType": "O+",
+      "units": 22,
+      "minThreshold": 5,
+      "lastUpdated": "2026-04-03T06:58:54.519Z"
+    },
+    {
+      "_id": "112",
+      "hospital": "City General Hospital",
+      "bloodType": "O-",
+      "units": 4,
+      "minThreshold": 5,
+      "lastUpdated": "2026-04-03T06:58:54.519Z"
+    },
+    {
+      "_id": "113",
+      "hospital": "Apollo Medical Center",
+      "bloodType": "A+",
+      "units": 18,
+      "minThreshold": 5,
+      "lastUpdated": "2026-04-03T06:58:54.519Z"
+    },
+    {
+      "_id": "114",
+      "hospital": "Apollo Medical Center",
+      "bloodType": "A-",
+      "units": 17,
+      "minThreshold": 5,
+      "lastUpdated": "2026-04-03T06:58:54.519Z"
+    },
+    {
+      "_id": "115",
+      "hospital": "Apollo Medical Center",
+      "bloodType": "B+",
+      "units": 12,
+      "minThreshold": 5,
+      "lastUpdated": "2026-04-03T06:58:54.519Z"
+    },
+    {
+      "_id": "116",
+      "hospital": "Apollo Medical Center",
+      "bloodType": "B-",
+      "units": 14,
+      "minThreshold": 5,
+      "lastUpdated": "2026-04-03T06:58:54.519Z"
+    },
+    {
+      "_id": "117",
+      "hospital": "Apollo Medical Center",
+      "bloodType": "AB+",
+      "units": 24,
+      "minThreshold": 5,
+      "lastUpdated": "2026-04-03T06:58:54.519Z"
+    },
+    {
+      "_id": "118",
+      "hospital": "Apollo Medical Center",
+      "bloodType": "AB-",
+      "units": 2,
+      "minThreshold": 5,
+      "lastUpdated": "2026-04-03T06:58:54.519Z"
+    },
+    {
+      "_id": "119",
+      "hospital": "Apollo Medical Center",
+      "bloodType": "O+",
+      "units": 21,
+      "minThreshold": 5,
+      "lastUpdated": "2026-04-03T06:58:54.519Z"
+    },
+    {
+      "_id": "120",
+      "hospital": "Apollo Medical Center",
+      "bloodType": "O-",
+      "units": 4,
+      "minThreshold": 5,
+      "lastUpdated": "2026-04-03T06:58:54.519Z"
+    },
+    {
+      "_id": "121",
+      "hospital": "Metro Blood Bank",
+      "bloodType": "A+",
+      "units": 25,
+      "minThreshold": 5,
+      "lastUpdated": "2026-04-03T06:58:54.519Z"
+    },
+    {
+      "_id": "122",
+      "hospital": "Metro Blood Bank",
+      "bloodType": "A-",
+      "units": 15,
+      "minThreshold": 5,
+      "lastUpdated": "2026-04-03T06:58:54.519Z"
+    },
+    {
+      "_id": "123",
+      "hospital": "Metro Blood Bank",
+      "bloodType": "B+",
+      "units": 20,
+      "minThreshold": 5,
+      "lastUpdated": "2026-04-03T06:58:54.519Z"
+    },
+    {
+      "_id": "124",
+      "hospital": "Metro Blood Bank",
+      "bloodType": "B-",
+      "units": 25,
+      "minThreshold": 5,
+      "lastUpdated": "2026-04-03T06:58:54.519Z"
+    },
+    {
+      "_id": "125",
+      "hospital": "Metro Blood Bank",
+      "bloodType": "AB+",
+      "units": 21,
+      "minThreshold": 5,
+      "lastUpdated": "2026-04-03T06:58:54.519Z"
+    },
+    {
+      "_id": "126",
+      "hospital": "Metro Blood Bank",
+      "bloodType": "AB-",
+      "units": 2,
+      "minThreshold": 5,
+      "lastUpdated": "2026-04-03T06:58:54.519Z"
+    },
+    {
+      "_id": "127",
+      "hospital": "Metro Blood Bank",
+      "bloodType": "O+",
+      "units": 21,
+      "minThreshold": 5,
+      "lastUpdated": "2026-04-03T06:58:54.519Z"
+    },
+    {
+      "_id": "128",
+      "hospital": "Metro Blood Bank",
+      "bloodType": "O-",
+      "units": 12,
+      "minThreshold": 5,
+      "lastUpdated": "2026-04-03T06:58:54.519Z"
+    },
+    {
+      "_id": "129",
+      "hospital": "Sunrise Hospital",
+      "bloodType": "A+",
+      "units": 5,
+      "minThreshold": 5,
+      "lastUpdated": "2026-04-03T06:58:54.519Z"
+    },
+    {
+      "_id": "130",
+      "hospital": "Sunrise Hospital",
+      "bloodType": "A-",
+      "units": 16,
+      "minThreshold": 5,
+      "lastUpdated": "2026-04-03T06:58:54.519Z"
+    },
+    {
+      "_id": "131",
+      "hospital": "Sunrise Hospital",
+      "bloodType": "B+",
+      "units": 21,
+      "minThreshold": 5,
+      "lastUpdated": "2026-04-03T06:58:54.519Z"
+    },
+    {
+      "_id": "132",
+      "hospital": "Sunrise Hospital",
+      "bloodType": "B-",
+      "units": 16,
+      "minThreshold": 5,
+      "lastUpdated": "2026-04-03T06:58:54.519Z"
+    },
+    {
+      "_id": "133",
+      "hospital": "Sunrise Hospital",
+      "bloodType": "AB+",
+      "units": 6,
+      "minThreshold": 5,
+      "lastUpdated": "2026-04-03T06:58:54.519Z"
+    },
+    {
+      "_id": "134",
+      "hospital": "Sunrise Hospital",
+      "bloodType": "AB-",
+      "units": 9,
+      "minThreshold": 5,
+      "lastUpdated": "2026-04-03T06:58:54.519Z"
+    },
+    {
+      "_id": "135",
+      "hospital": "Sunrise Hospital",
+      "bloodType": "O+",
+      "units": 9,
+      "minThreshold": 5,
+      "lastUpdated": "2026-04-03T06:58:54.519Z"
+    },
+    {
+      "_id": "136",
+      "hospital": "Sunrise Hospital",
+      "bloodType": "O-",
+      "units": 6,
+      "minThreshold": 5,
+      "lastUpdated": "2026-04-03T06:58:54.519Z"
+    },
+    {
+      "_id": "137",
+      "hospital": "National Health Institute",
+      "bloodType": "A+",
+      "units": 13,
+      "minThreshold": 5,
+      "lastUpdated": "2026-04-03T06:58:54.519Z"
+    },
+    {
+      "_id": "138",
+      "hospital": "National Health Institute",
+      "bloodType": "A-",
+      "units": 4,
+      "minThreshold": 5,
+      "lastUpdated": "2026-04-03T06:58:54.519Z"
+    },
+    {
+      "_id": "139",
+      "hospital": "National Health Institute",
+      "bloodType": "B+",
+      "units": 17,
+      "minThreshold": 5,
+      "lastUpdated": "2026-04-03T06:58:54.519Z"
+    },
+    {
+      "_id": "140",
+      "hospital": "National Health Institute",
+      "bloodType": "B-",
+      "units": 4,
+      "minThreshold": 5,
+      "lastUpdated": "2026-04-03T06:58:54.519Z"
+    },
+    {
+      "_id": "141",
+      "hospital": "National Health Institute",
+      "bloodType": "AB+",
+      "units": 5,
+      "minThreshold": 5,
+      "lastUpdated": "2026-04-03T06:58:54.519Z"
+    },
+    {
+      "_id": "142",
+      "hospital": "National Health Institute",
+      "bloodType": "AB-",
+      "units": 13,
+      "minThreshold": 5,
+      "lastUpdated": "2026-04-03T06:58:54.519Z"
+    },
+    {
+      "_id": "143",
+      "hospital": "National Health Institute",
+      "bloodType": "O+",
+      "units": 9,
+      "minThreshold": 5,
+      "lastUpdated": "2026-04-03T06:58:54.519Z"
+    },
+    {
+      "_id": "144",
+      "hospital": "National Health Institute",
+      "bloodType": "O-",
+      "units": 2,
+      "minThreshold": 5,
+      "lastUpdated": "2026-04-03T06:58:54.519Z"
+    }
+  ],
+  "broadcasts": [
+    {
+      "_id": "145",
+      "title": "🚨 URGENT: O- Blood Needed",
+      "message": "Patient at City General Hospital requires O- blood urgently. Road accident victim. Please respond if available.",
+      "bloodType": "O-",
+      "urgency": "critical",
+      "hospital": "City General Hospital",
+      "channel": "all",
+      "targetDonors": [
+        "6"
+      ],
+      "status": "sent",
+      "createdAt": "2026-04-03T05:58:54.519Z"
+    },
+    {
+      "_id": "146",
+      "title": "⚠️ A+ Donors Required",
+      "message": "Multiple patients require A+ blood at Apollo Medical Center this week. Your donation can save lives.",
+      "bloodType": "A+",
+      "urgency": "high",
+      "hospital": "Apollo Medical Center",
+      "channel": "push",
+      "targetDonors": [
+        "2",
+        "3",
+        "11"
+      ],
+      "status": "sent",
+      "createdAt": "2026-04-03T00:58:54.519Z"
+    },
+    {
+      "_id": "147",
+      "title": "📢 General Donation Drive",
+      "message": "Monthly blood donation camp at Metro Blood Bank. All blood types needed. Refreshments provided.",
+      "bloodType": "All",
+      "urgency": "low",
+      "hospital": "Metro Blood Bank",
+      "channel": "email",
+      "targetDonors": [],
+      "status": "sent",
+      "createdAt": "2026-04-02T06:58:54.519Z"
+    }
+  ],
+  "bloodTokens": [
+    {
+      "_id": "148",
+      "tokenId": "BT-001-ARJUN2024",
+      "donor": {
+        "_id": "2",
+        "name": "Arjun Sharma",
+        "bloodType": "O+"
+      },
+      "hospital": "City General Hospital",
+      "bloodType": "O+",
+      "units": 1,
+      "isValid": true,
+      "donationDate": "2026-01-03T06:58:54.519Z",
+      "createdAt": "2026-01-03T06:58:54.519Z"
+    },
+    {
+      "_id": "149",
+      "tokenId": "BT-002-VIKRAM2024",
+      "donor": {
+        "_id": "6",
+        "name": "Vikram Rao",
+        "bloodType": "O-"
+      },
+      "hospital": "Apollo Medical Center",
+      "bloodType": "O-",
+      "units": 1,
+      "isValid": true,
+      "donationDate": "2026-02-02T06:58:54.519Z",
+      "createdAt": "2026-02-02T06:58:54.519Z"
+    },
+    {
+      "_id": "150",
+      "tokenId": "BT-003-DEEPAK2024",
+      "donor": {
+        "_id": "8",
+        "name": "Deepak Kumar",
+        "bloodType": "B-"
+      },
+      "hospital": "Metro Blood Bank",
+      "bloodType": "B-",
+      "units": 2,
+      "isValid": true,
+      "donationDate": "2026-02-17T06:58:54.519Z",
+      "createdAt": "2026-02-17T06:58:54.519Z"
+    }
+  ],
+  "idCounter": 151
+}

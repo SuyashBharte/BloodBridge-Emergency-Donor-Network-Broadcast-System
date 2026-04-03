@@ -26,6 +26,38 @@ let broadcasts = [];
 let bloodTokens = [];
 let idCounter = 1;
 
+const fs = require('fs');
+const path = require('path');
+const dataFilePath = path.join(__dirname, 'data.json');
+
+function saveData() {
+  try {
+    const data = { users, bloodRequests, inventory, broadcasts, bloodTokens, idCounter };
+    fs.writeFileSync(dataFilePath, JSON.stringify(data, null, 2), 'utf-8');
+  } catch (err) {
+    console.error('Failed to save data:', err);
+  }
+}
+
+function loadData() {
+  if (fs.existsSync(dataFilePath)) {
+    try {
+      const data = JSON.parse(fs.readFileSync(dataFilePath, 'utf-8'));
+      users = data.users || [];
+      bloodRequests = data.bloodRequests || [];
+      inventory = data.inventory || [];
+      broadcasts = data.broadcasts || [];
+      bloodTokens = data.bloodTokens || [];
+      idCounter = data.idCounter || 100;
+      console.log('✅ Loaded data from data.json');
+      return true;
+    } catch (err) {
+      console.error('Error reading data.json', err);
+    }
+  }
+  return false;
+}
+
 const newId = () => String(idCounter++);
 
 // ─── Seed Data ───────────────────────────
@@ -145,6 +177,7 @@ app.post('/api/auth/register', async (req, res) => {
     const hashed = await bcrypt.hash(password, 10);
     const user = { _id: newId(), name, email, password: hashed, role: role||'donor', bloodType, phone, address, isAvailable: true, totalDonations:0, tokens:0, location: { coordinates: [lng||0, lat||0] }, createdAt: new Date() };
     users.push(user);
+    saveData();
     const token = jwt.sign({ id: user._id }, JWT_SECRET, { expiresIn: '7d' });
     res.status(201).json({ token, user: safeUser(user, user) });
   } catch (err) { res.status(500).json({ message: err.message }); }
@@ -163,6 +196,32 @@ app.post('/api/auth/login', async (req, res) => {
 });
 
 app.get('/api/auth/me', authMiddleware, (req, res) => res.json(safeUser(req.user, req.user)));
+
+// ─────────────────────────────────────────
+//  ADMIN USERS ROUTES
+// ─────────────────────────────────────────
+app.get('/api/admin/users', authMiddleware, (req, res) => {
+  if (req.user.role !== 'admin') return res.status(403).json({ message: 'Forbidden' });
+  res.json(users);
+});
+
+app.patch('/api/admin/users/:id', authMiddleware, (req, res) => {
+  if (req.user.role !== 'admin') return res.status(403).json({ message: 'Forbidden' });
+  const u = users.find(u => u._id === req.params.id);
+  if (!u) return res.status(404).json({ message: 'Not found' });
+  Object.assign(u, req.body);
+  saveData();
+  res.json(u);
+});
+
+app.delete('/api/admin/users/:id', authMiddleware, (req, res) => {
+  if (req.user.role !== 'admin') return res.status(403).json({ message: 'Forbidden' });
+  const idx = users.findIndex(u => u._id === req.params.id);
+  if (idx < 0) return res.status(404).json({ message: 'Not found' });
+  users.splice(idx, 1);
+  saveData();
+  res.json({ message: 'Deleted' });
+});
 
 // ─────────────────────────────────────────
 //  DONOR ROUTES
@@ -200,6 +259,7 @@ app.patch('/api/donors/:id/availability', authMiddleware, (req, res) => {
   const user = users.find(u => u._id === req.params.id);
   if (!user) return res.status(404).json({ message: 'Not found' });
   user.isAvailable = req.body.isAvailable;
+  saveData();
   res.json(safeUser(user, req.user));
 });
 
@@ -212,6 +272,7 @@ app.post('/api/donors/:id/donate', authMiddleware, (req, res) => {
   user.isAvailable = false;
   const tk = { _id: newId(), tokenId: `BT-${Date.now()}-${Math.random().toString(36).substr(2,5).toUpperCase()}`, donor: { _id:user._id, name:user.name, bloodType:user.bloodType }, hospital: req.body.hospital||'Unknown', bloodType: user.bloodType, units: req.body.units||1, isValid:true, donationDate: new Date(), createdAt: new Date() };
   bloodTokens.push(tk);
+  saveData();
   res.json({ user: safeUser(user, req.user), token: tk });
 });
 
@@ -236,11 +297,31 @@ app.get('/api/requests/stats', (req, res) => {
 });
 
 app.post('/api/requests', (req, res) => {
-  const r = { _id: newId(), ...req.body, status:'pending', matchedDonors:[], respondedDonors:[], createdAt: new Date() };
-  const matchedDonors = users.filter(u => u.role==='donor' && u.isAvailable && u.bloodType===r.bloodType);
+  const { lat, lng, radius, ...rest } = req.body;
+  const r = { _id: newId(), ...rest, lat, lng, radius, status:'pending', matchedDonors:[], respondedDonors:[], createdAt: new Date() };
+  let matchedDonors = users.filter(u => u.role==='donor' && u.isAvailable && u.bloodType===r.bloodType);
+  if (lat && lng && radius) {
+    matchedDonors = matchedDonors.filter(d => {
+      const dLat = d.location?.coordinates[1] || 0;
+      const dLng = d.location?.coordinates[0] || 0;
+      return getDistance(lat, lng, dLat, dLng) <= radius;
+    });
+  }
   r.matchedDonors = matchedDonors.map(d => d._id);
   bloodRequests.unshift(r);
+
+  matchedDonors.forEach(donor => {
+    const sid = userSockets[donor._id];
+    if (sid) {
+      io.to(sid).emit('notification_alert', {
+        title: '🚨 MATCHED DONOR ALERT',
+        message: `Urgent! ${r.units} unit(s) of ${r.bloodType} blood needed at ${r.hospital}. You are within our ${radius}km radius!`
+      });
+    }
+  });
+
   io.emit('new_request', { request: r, matchedCount: matchedDonors.length });
+  saveData();
   res.status(201).json({ request: r, matchedDonors });
 });
 
@@ -248,6 +329,7 @@ app.patch('/api/requests/:id', (req, res) => {
   const idx = bloodRequests.findIndex(r => r._id === req.params.id);
   if (idx < 0) return res.status(404).json({ message: 'Not found' });
   bloodRequests[idx] = { ...bloodRequests[idx], ...req.body };
+  saveData();
   res.json(bloodRequests[idx]);
 });
 
@@ -262,6 +344,7 @@ app.post('/api/inventory/update', (req, res) => {
   if (idx >= 0) { inventory[idx].units = units; inventory[idx].lastUpdated = new Date(); }
   else inventory.push({ _id: newId(), hospital, bloodType, units, minThreshold:5, lastUpdated:new Date() });
   io.emit('inventory_update', inventory[idx>=0?idx:inventory.length-1]);
+  saveData();
   res.json(inventory[idx>=0?idx:inventory.length-1]);
 });
 
@@ -305,6 +388,7 @@ app.post('/api/broadcast/send', authMiddleware, (req, res) => {
   const b = { _id: newId(), ...req.body, targetDonors: targetDonors.map(d=>d._id), status:'sent', createdAt: new Date() };
   broadcasts.unshift(b);
   io.emit('emergency_broadcast', { broadcast: b, donorCount: targetDonors.length, timestamp: new Date() });
+  saveData();
   res.json({ broadcast: b, donorCount: targetDonors.length, message: `Broadcast sent to ${targetDonors.length} donors` });
 });
 
@@ -326,20 +410,38 @@ app.get('/api/tokens/verify/:tokenId', (req, res) => {
 // ─────────────────────────────────────────
 //  SOCKET.IO
 // ─────────────────────────────────────────
+const userSockets = {};
+
 io.on('connection', (socket) => {
   console.log('🔌 Client connected:', socket.id);
-  socket.on('disconnect', () => console.log('🔌 Disconnected:', socket.id));
+  socket.on('register_user', (userId) => {
+    userSockets[userId] = socket.id;
+  });
+  socket.on('disconnect', () => {
+    console.log('🔌 Disconnected:', socket.id);
+    for (const [userId, sid] of Object.entries(userSockets)) {
+      if (sid === socket.id) delete userSockets[userId];
+    }
+  });
 });
 
 // ─────────────────────────────────────────
 //  START
 // ─────────────────────────────────────────
 const PORT = process.env.PORT || 5000;
-seedData().then(() => {
+
+async function startServer() {
+  if (!loadData()) {
+    await seedData();
+    saveData();
+  }
+  
   server.listen(PORT, () => {
     console.log(`🚀 BloodBridge Server running on port ${PORT}`);
-    console.log('✅ No MongoDB required — using in-memory data store');
+    console.log('✅ Data persistence enabled via data.json');
     console.log('👤 Admin: admin@blooddonor.com / admin123');
     console.log('👤 Donor: donor1@example.com  / donor123');
   });
-});
+}
+
+startServer();

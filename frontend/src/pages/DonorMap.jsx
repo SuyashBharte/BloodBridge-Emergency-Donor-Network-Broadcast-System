@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Popup, Circle } from 'react-leaflet';
 import L from 'leaflet';
 import api from '../api/client';
+import { useAuth } from '../context/AuthContext';
 import 'leaflet/dist/leaflet.css';
 import { renderToString } from 'react-dom/server';
 
@@ -44,18 +45,30 @@ const hospitalIcon = L.divIcon({
 });
 
 export default function DonorMap() {
+  const { user } = useAuth();
   const [donors, setDonors] = useState([]);
   const [requests, setRequests] = useState([]);
   const [selectedBT, setSelectedBT] = useState('All');
   const [showAvailable, setShowAvailable] = useState(false);
+  const [radius, setRadius] = useState(10);
   const [loading, setLoading] = useState(true);
 
+  const userLat = user?.location?.coordinates?.[1] || 20.5937;
+  const userLng = user?.location?.coordinates?.[0] || 78.9629;
+
   useEffect(() => {
-    Promise.all([api.get('/donors'), api.get('/requests?status=pending')]).then(([d, r]) => {
+    setLoading(true);
+    const uLat = user?.location?.coordinates?.[1] || 0;
+    const uLng = user?.location?.coordinates?.[0] || 0;
+    
+    Promise.all([
+      api.get(`/donors/nearby?lat=${uLat}&lng=${uLng}&radius=${radius}`),
+      api.get('/requests?status=pending')
+    ]).then(([d, r]) => {
       setDonors(d.data);
       setRequests(r.data);
     }).finally(() => setLoading(false));
-  }, []);
+  }, [radius, user]);
 
   const filtered = donors.filter(d => {
     if (selectedBT !== 'All' && d.bloodType !== selectedBT) return false;
@@ -89,6 +102,10 @@ export default function DonorMap() {
             <input type="checkbox" checked={showAvailable} onChange={e => setShowAvailable(e.target.checked)} style={{ accentColor: 'var(--red-500)' }} />
             Available only
           </label>
+          <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>
+            Radius: {radius}km
+            <input type="range" min="1" max="100" value={radius} onChange={e => setRadius(e.target.value)} style={{ width: '100px', accentColor: 'var(--red-500)' }} />
+          </label>
           <div style={{ fontSize: 13, color: 'var(--text-secondary)', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: 4 }}>
             <LocationOnIcon style={{ fontSize: 16 }} /> {filtered.length} donors shown
           </div>
@@ -99,14 +116,17 @@ export default function DonorMap() {
       <div className="map-container" style={{ height: 500, marginBottom: 20 }}>
         {loading ? <div className="spinner" style={{ paddingTop: 60 }} /> : (
           <MapContainer
-            center={[20.5937, 78.9629]}
-            zoom={5}
+            center={[userLat, userLng]}
+            zoom={userLat !== 20.5937 ? 11 : 5}
             style={{ height: '100%', width: '100%' }}
           >
             <TileLayer
               url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
               attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
             />
+            {userLat !== 20.5937 && (
+              <Circle center={[userLat, userLng]} radius={radius * 1000} pathOptions={{ color: 'var(--red-500)', fillColor: 'var(--red-500)', fillOpacity: 0.1 }} />
+            )}
 
             {/* Donor markers */}
             {filtered.map(donor => {
@@ -144,7 +164,7 @@ export default function DonorMap() {
 
             {/* Hospital request markers */}
             {requests.map(req => (
-              <Marker key={req._id} position={[19.076, 72.877]} icon={hospitalIcon}>
+              <Marker key={req._id} position={[req.lat || 19.076, req.lng || 72.877]} icon={hospitalIcon}>
                 <Popup>
                   <div style={{ minWidth: 180, fontFamily: 'Inter, sans-serif' }}>
                     <div style={{ fontWeight: 700, color: '#dc2626', marginBottom: 4, display: 'flex', alignItems: 'center', gap: 4 }}>

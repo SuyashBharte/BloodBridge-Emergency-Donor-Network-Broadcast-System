@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { State, City } from 'country-state-city';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
@@ -39,8 +40,26 @@ export default function AuthPage() {
   const [loginData, setLoginData] = useState({ email: '', password: '' });
   const [regData, setRegData] = useState({
     name: '', email: '', password: '', role: 'donor',
-    bloodType: 'O+', phone: '', address: ''
+    bloodType: 'O+', phone: '', address: '', lat: 0, lng: 0
   });
+
+  const [states, setStates] = useState([]);
+  const [cities, setCities] = useState([]);
+  const [selectedState, setSelectedState] = useState('');
+  const [selectedCity, setSelectedCity] = useState('');
+
+  useEffect(() => {
+    setStates(State.getStatesOfCountry('IN'));
+  }, []);
+
+  useEffect(() => {
+    if (selectedState) {
+      setCities(City.getCitiesOfState('IN', selectedState));
+    } else {
+      setCities([]);
+    }
+    setSelectedCity('');
+  }, [selectedState]);
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -225,10 +244,24 @@ export default function AuthPage() {
               </div>
               <div className="form-group">
                 <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <LocationCityIcon style={{ fontSize: 16 }} /> City
+                  <LocationCityIcon style={{ fontSize: 16 }} /> State & City
                 </label>
-                <input className="form-input" placeholder="Mumbai, Delhi..." value={regData.address}
-                  onChange={e => setRegData({...regData, address:e.target.value})} />
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <select className="form-input" value={selectedState} onChange={e => setSelectedState(e.target.value)} required>
+                    <option value="">State</option>
+                    {states.map(s => <option key={s.isoCode} value={s.isoCode}>{s.name}</option>)}
+                  </select>
+                  <select className="form-input" value={selectedCity} onChange={e => {
+                    setSelectedCity(e.target.value);
+                    const city = cities.find(c => c.name === e.target.value);
+                    if (city) {
+                      setRegData({...regData, address: `${e.target.value}, ${State.getStateByCodeAndCountry(selectedState, 'IN').name}`, lat: parseFloat(city.latitude), lng: parseFloat(city.longitude)});
+                    }
+                  }} disabled={!selectedState} required>
+                    <option value="">City</option>
+                    {cities.map(c => <option key={c.name} value={c.name}>{c.name}</option>)}
+                  </select>
+                </div>
               </div>
             </div>
             <button
